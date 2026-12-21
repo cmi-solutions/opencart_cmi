@@ -1,0 +1,12 @@
+# Left out of GitHub's source archives. The installable zip is built by build.py from upload/.
+/tests export-ignore
+/build.py export-ignore
+/.gitattributes export-ignore
+/.gitignore export-ignore
+
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.gif binary
+*.zip binary
+*.sh text eol=lf
