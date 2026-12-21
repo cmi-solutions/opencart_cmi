@@ -1,0 +1,25 @@
+# Attaches the installable package to every published release: cmi_opencart3_v<version>.ocmod.zip
+# on version_3, cmi.ocmod.zip on version_4 (OpenCart 4 names the extension after the file).
+# GitHub's own "Source code" archives contain the whole repository, not an installable package.
+name: Attach package to release
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: write
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build the package (build.py)
+        run: python3 build.py
+
+      - name: Attach it to the release
+        run: gh release upload "${{ github.ref_name }}" dist/*.ocmod.zip --clobber
+        env:
+          GH_TOKEN: ${{ github.token }}
