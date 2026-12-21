@@ -1,0 +1,17 @@
+<div id="cmi-payment">
+  {% if test_mode %}
+  <div class="alert alert-warning"><i class="fa fa-exclamation-circle"></i> {{ text_testmode }}</div>
+  {% endif %}
+  {% if description %}
+  <p class="cmi-description">{{ description|e|nl2br }}</p>
+  {% endif %}
+  <p class="cmi-secure">{{ text_secure }}</p>
+  <p class="cmi-logos">{% for logo in logos %}<img src="{{ logo.src }}" alt="{{ logo.alt }}" title="{{ logo.alt }}" style="height: 28px; margin-right: 6px;" />{% endfor %}</p>
+  <div id="cmi-error" class="alert alert-danger" style="display: none;"></div>
+  <div class="buttons">
+    <div class="pull-right">
+      <button type="button" id="button-confirm" class="btn btn-primary" data-loading-text="{{ text_redirecting }}" data-send="{{ send }}" data-error="{{ error_generic|e('html_attr') }}">{{ button_confirm }}</button>
+    </div>
+  </div>
+</div>
+<script src="catalog/view/javascript/cmi/checkout.js?v=2.0.0" type="text/javascript"></script>

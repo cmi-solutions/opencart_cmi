@@ -1,0 +1,309 @@
+{{ header }}{{ column_left }}
+<div id="content" class="cmi-settings">
+  <div class="page-header">
+    <div class="container-fluid">
+      <div class="pull-right">
+        <button type="submit" form="form-payment" data-toggle="tooltip" title="{{ text.button_save|e }}" class="btn btn-primary"><i class="fa fa-save"></i></button>
+        <a href="{{ cancel|e }}" data-toggle="tooltip" title="{{ text.button_cancel|e }}" class="btn btn-default"><i class="fa fa-reply"></i></a>
+      </div>
+      <h1>{{ heading_title|e }}</h1>
+      <ul class="breadcrumb">
+        {% for breadcrumb in breadcrumbs %}
+        <li><a href="{{ breadcrumb.href|e }}">{{ breadcrumb.text|e }}</a></li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+  <div class="container-fluid">
+    {% if error_warning %}
+    <div class="alert alert-danger alert-dismissible"><i class="fa fa-exclamation-circle"></i> {{ error_warning|e }}
+      <button type="button" class="close" data-dismiss="alert">&times;</button>
+    </div>
+    {% endif %}
+    {% if payment_cmi_environment != 'production' %}
+    <div class="alert alert-info"><i class="fa fa-flask"></i> {{ text.text_test_warning|e }}</div>
+    {% endif %}
+    {% for warning in setup_warnings %}
+    <div class="alert alert-warning cmi-setup-warning"><i class="fa fa-exclamation-triangle"></i> {{ warning|e }}</div>
+    {% endfor %}
+    <div class="panel panel-default">
+      <div class="panel-heading">
+        <h3 class="panel-title"><i class="fa fa-pencil"></i> {{ text_edit|e }}</h3>
+      </div>
+      <div class="panel-body">
+        <form action="{{ action|e }}" method="post" enctype="multipart/form-data" id="form-payment" class="form-horizontal" autocomplete="off">
+          <ul class="nav nav-tabs">
+            <li class="active"><a href="#cmi-tab-general" data-toggle="tab">{{ text.tab_general|e }}</a></li>
+            <li><a href="#cmi-tab-connection" data-toggle="tab">{{ text.tab_connection|e }}{% if errors.merchant_id or errors.secret or errors.gateway or errors.apigateway or errors.usernameapi or errors.passwordapi %} <i class="fa fa-exclamation-circle text-danger"></i>{% endif %}</a></li>
+            <li><a href="#cmi-tab-payment" data-toggle="tab">{{ text.tab_payment|e }}{% if errors.prefix %} <i class="fa fa-exclamation-circle text-danger"></i>{% endif %}</a></li>
+            <li><a href="#cmi-tab-statuses" data-toggle="tab">{{ text.tab_statuses|e }}{% if errors.order_status_id or errors.preauth_status_id %} <i class="fa fa-exclamation-circle text-danger"></i>{% endif %}</a></li>
+            <li><a href="#cmi-tab-currencies" data-toggle="tab">{{ text.tab_currencies|e }}{% if errors.rates or mad_missing %} <i class="fa fa-exclamation-circle text-danger"></i>{% endif %}</a></li>
+            <li><a href="#cmi-tab-advanced" data-toggle="tab">{{ text.tab_advanced|e }}</a></li>
+          </ul>
+          <div class="tab-content">
+
+            {# ── General ── #}
+            <div class="tab-pane active" id="cmi-tab-general">
+              <div class="form-group">
+                <label class="col-sm-2 control-label" for="input-status">{{ text.entry_status|e }}</label>
+                <div class="col-sm-10">
+                  <select name="payment_cmi_status" id="input-status" class="form-control">
+                    <option value="1"{% if payment_cmi_status %} selected="selected"{% endif %}>{{ text_enabled|e }}</option>
+                    <option value="0"{% if not payment_cmi_status %} selected="selected"{% endif %}>{{ text_disabled|e }}</option>
+                  </select>
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="col-sm-2 control-label"><span data-toggle="tooltip" title="{{ text.help_title|e }}">{{ text.entry_title|e }}</span></label>
+                <div class="col-sm-10">
+                  {% for language in languages %}
+                  <div class="input-group">
+                    <span class="input-group-addon"><img src="language/{{ language.code|e }}/{{ language.code|e }}.png" title="{{ language.name|e }}" alt="{{ language.name|e }}" /></span>
+                    <input type="text" name="payment_cmi_title[{{ language.language_id }}]" value="{{ payment_cmi_title[language.language_id]|default('')|e }}" maxlength="128" class="form-control" />
+                  </div>
+                  {% endfor %}
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="col-sm-2 control-label"><span data-toggle="tooltip" title="{{ text.help_description|e }}">{{ text.entry_description|e }}</span></label>
+                <div class="col-sm-10">
+                  {% for language in languages %}
+                  <div class="input-group">
+                    <span class="input-group-addon"><img src="language/{{ language.code|e }}/{{ language.code|e }}.png" title="{{ language.name|e }}" alt="{{ language.name|e }}" /></span>
+                    <textarea name="payment_cmi_description[{{ language.language_id }}]" rows="2" maxlength="1000" class="form-control">{{ payment_cmi_description[language.language_id]|default('')|e }}</textarea>
+                  </div>
+                  {% endfor %}
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="col-sm-2 control-label" for="input-total"><span data-toggle="tooltip" title="{{ text.help_total|e }}">{{ text.entry_total|e }}</span></label>
+                <div class="col-sm-10"><input type="text" name="payment_cmi_total" value="{{ payment_cmi_total|e }}" id="input-total" class="form-control" /></div>
+              </div>
+              <div class="form-group">
+                <label class="col-sm-2 control-label" for="input-geo-zone">{{ text.entry_geo_zone|e }}</label>
+                <div class="col-sm-10">
+                  <select name="payment_cmi_geo_zone_id" id="input-geo-zone" class="form-control">
+                    <option value="0">{{ text_all_zones|e }}</option>
+                    {% for geo_zone in geo_zones %}
+                    <option value="{{ geo_zone.geo_zone_id }}"{% if geo_zone.geo_zone_id == payment_cmi_geo_zone_id %} selected="selected"{% endif %}>{{ geo_zone.name|e }}</option>
+                    {% endfor %}
+                  </select>
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="col-sm-2 control-label" for="input-sort-order">{{ text.entry_sort_order|e }}</label>
+                <div class="col-sm-10"><input type="text" name="payment_cmi_sort_order" value="{{ payment_cmi_sort_order|e }}" id="input-sort-order" class="form-control" /></div>
+              </div>
+            </div>
+
+            {# ── CMI connection ── #}
+            <div class="tab-pane" id="cmi-tab-connection">
+              <div class="form-group">
+                <label class="col-sm-2 control-label" for="input-environment"><span data-toggle="tooltip" title="{{ text.help_environment|e }}">{{ text.entry_environment|e }}</span></label>
+                <div class="col-sm-10">
+                  <select name="payment_cmi_environment" id="input-environment" class="form-control">
+                    <option value="test"{% if payment_cmi_environment != 'production' %} selected="selected"{% endif %}>{{ text.text_env_test|e }}</option>
+                    <option value="production"{% if payment_cmi_environment == 'production' %} selected="selected"{% endif %}>{{ text.text_env_production|e }}</option>
+                  </select>
+                </div>
+              </div>
+              <div class="form-group required">
+                <label class="col-sm-2 control-label" for="input-merchant-id"><span data-toggle="tooltip" title="{{ text.help_merchant_id|e }}">{{ text.entry_merchant_id|e }}</span></label>
+                <div class="col-sm-10">
+                  <input type="text" name="payment_cmi_merchant_id" value="{{ payment_cmi_merchant_id|e }}" id="input-merchant-id" class="form-control" autocomplete="off" />
+                  {% if errors.merchant_id %}<div class="text-danger">{{ errors.merchant_id|e }}</div>{% endif %}
+                </div>
+              </div>
+              <div class="form-group required">
+                <label class="col-sm-2 control-label" for="input-secret"><span data-toggle="tooltip" title="{{ text.help_secret|e }}">{{ text.entry_secret|e }}</span></label>
+                <div class="col-sm-10">
+                  <input type="password" name="payment_cmi_secret" value="" id="input-secret" class="form-control" autocomplete="new-password" placeholder="{% if secret_saved %}{{ text.text_secret_saved|e }}{% endif %}" />
+                  {% if errors.secret %}<div class="text-danger">{{ errors.secret|e }}</div>{% endif %}
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="col-sm-2 control-label" for="input-gateway"><span data-toggle="tooltip" title="{{ text.help_gateway|e }}">{{ text.entry_gateway|e }}</span></label>
+                <div class="col-sm-10">
+                  <input type="text" name="payment_cmi_gateway" value="{{ payment_cmi_gateway|e }}" id="input-gateway" class="form-control" placeholder="{{ platform_urls.test.gateway|e }}" data-cmi-test="{{ platform_urls.test.gateway|e }}" data-cmi-production="{{ platform_urls.production.gateway|e }}" />
+                  {% if errors.gateway %}<div class="text-danger">{{ errors.gateway|e }}</div>{% endif %}
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="col-sm-2 control-label" for="input-kit"><span data-toggle="tooltip" title="{{ text.help_kit|e }}">{{ text.entry_kit|e }}</span></label>
+                <div class="col-sm-10">
+                  <select name="payment_cmi_kit" id="input-kit" class="form-control">
+                    <option value="standard"{% if payment_cmi_kit != 'complete' %} selected="selected"{% endif %}>{{ text.text_kit_standard|e }}</option>
+                    <option value="complete"{% if payment_cmi_kit == 'complete' %} selected="selected"{% endif %}>{{ text.text_kit_complete|e }}</option>
+                  </select>
+                  <p class="help-block">{{ text.help_kit|e }}</p>
+                </div>
+              </div>
+              <div class="cmi-complete-only">
+                <div class="form-group">
+                  <label class="col-sm-2 control-label" for="input-apigateway"><span data-toggle="tooltip" title="{{ text.help_api|e }}">{{ text.entry_apigateway|e }}</span></label>
+                  <div class="col-sm-10">
+                    <input type="text" name="payment_cmi_apigateway" value="{{ payment_cmi_apigateway|e }}" id="input-apigateway" class="form-control" placeholder="{{ platform_urls.test.api|e }}" data-cmi-test="{{ platform_urls.test.api|e }}" data-cmi-production="{{ platform_urls.production.api|e }}" />
+                    {% if errors.apigateway %}<div class="text-danger">{{ errors.apigateway|e }}</div>{% endif %}
+                  </div>
+                </div>
+                <div class="form-group required">
+                  <label class="col-sm-2 control-label" for="input-usernameapi">{{ text.entry_usernameapi|e }}</label>
+                  <div class="col-sm-10">
+                    <input type="text" name="payment_cmi_usernameapi" value="{{ payment_cmi_usernameapi|e }}" id="input-usernameapi" class="form-control" autocomplete="off" />
+                    {% if errors.usernameapi %}<div class="text-danger">{{ errors.usernameapi|e }}</div>{% endif %}
+                  </div>
+                </div>
+                <div class="form-group required">
+                  <label class="col-sm-2 control-label" for="input-passwordapi"><span data-toggle="tooltip" title="{{ text.help_api|e }}">{{ text.entry_passwordapi|e }}</span></label>
+                  <div class="col-sm-10">
+                    <input type="password" name="payment_cmi_passwordapi" value="" id="input-passwordapi" class="form-control" autocomplete="new-password" placeholder="{% if api_password_saved %}{{ text.text_secret_saved|e }}{% endif %}" />
+                    {% if errors.passwordapi %}<div class="text-danger">{{ errors.passwordapi|e }}</div>{% endif %}
+                  </div>
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="col-sm-2 control-label" for="input-callback-url"><span data-toggle="tooltip" title="{{ text.help_callback_url|e }}">{{ text.entry_callback_url|e }}</span></label>
+                <div class="col-sm-10">
+                  <input type="text" readonly="readonly" value="{{ callback_url|e }}" id="input-callback-url" class="form-control" onclick="this.select();" />
+                  <p class="help-block">{{ text.help_callback_url|e }}</p>
+                </div>
+              </div>
+            </div>
+
+            {# ── Payment ── #}
+            <div class="tab-pane" id="cmi-tab-payment">
+              <div class="form-group">
+                <label class="col-sm-2 control-label" for="input-modeconfirm"><span data-toggle="tooltip" title="{{ text.help_modeconfirm|e }}">{{ text.entry_modeconfirm|e }}</span></label>
+                <div class="col-sm-10">
+                  <select name="payment_cmi_modeconfirm" id="input-modeconfirm" class="form-control">
+                    <option value="1"{% if payment_cmi_modeconfirm != '0' %} selected="selected"{% endif %}>{{ text.text_automatic|e }}</option>
+                    <option value="0"{% if payment_cmi_modeconfirm == '0' %} selected="selected"{% endif %}>{{ text.text_manual|e }}</option>
+                  </select>
+                  <p class="help-block">{{ text.help_modeconfirm|e }}</p>
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="col-sm-2 control-label" for="input-autoredirect"><span data-toggle="tooltip" title="{{ text.help_autoredirect|e }}">{{ text.entry_autoredirect|e }}</span></label>
+                <div class="col-sm-10">
+                  <select name="payment_cmi_autoredirect" id="input-autoredirect" class="form-control">
+                    <option value="1"{% if payment_cmi_autoredirect != '0' %} selected="selected"{% endif %}>{{ text_yes|e }}</option>
+                    <option value="0"{% if payment_cmi_autoredirect == '0' %} selected="selected"{% endif %}>{{ text_no|e }}</option>
+                  </select>
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="col-sm-2 control-label" for="input-language">{{ text.entry_language|e }}</label>
+                <div class="col-sm-10">
+                  <select name="payment_cmi_language" id="input-language" class="form-control">
+                    {% for code, label in {'auto': text.text_language_auto, 'fr': text.text_language_fr, 'en': text.text_language_en, 'ar': text.text_language_ar} %}
+                    <option value="{{ code }}"{% if payment_cmi_language == code or (code == 'auto' and payment_cmi_language not in ['fr', 'en', 'ar']) %} selected="selected"{% endif %}>{{ label|e }}</option>
+                    {% endfor %}
+                  </select>
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="col-sm-2 control-label" for="input-prefix"><span data-toggle="tooltip" title="{{ text.help_prefix|e }}">{{ text.entry_prefix|e }}</span></label>
+                <div class="col-sm-10">
+                  <input type="text" name="payment_cmi_prefix" value="{{ payment_cmi_prefix|e }}" id="input-prefix" maxlength="20" class="form-control" />
+                  <p class="help-block">{{ text.help_prefix|e }}</p>
+                  {% if errors.prefix %}<div class="text-danger">{{ errors.prefix|e }}</div>{% endif %}
+                </div>
+              </div>
+            </div>
+
+            {# ── Order statuses ── #}
+            <div class="tab-pane" id="cmi-tab-statuses">
+              {% for field in [
+                {'name': 'order_status_id', 'label': text.entry_order_status, 'help': text.help_order_status, 'required': true},
+                {'name': 'preauth_status_id', 'label': text.entry_preauth_status, 'help': text.help_preauth_status, 'required': true},
+                {'name': 'void_status_id', 'label': text.entry_void_status, 'help': text.help_void_status, 'required': false},
+                {'name': 'refund_status_id', 'label': text.entry_refund_status, 'help': text.help_refund_status, 'required': false}
+              ] %}
+              {% set current = attribute(_context, 'payment_cmi_' ~ field.name) %}
+              <div class="form-group{% if field.required %} required{% endif %}">
+                <label class="col-sm-2 control-label" for="input-{{ field.name }}">{{ field.label|e }}</label>
+                <div class="col-sm-10">
+                  <select name="payment_cmi_{{ field.name }}" id="input-{{ field.name }}" class="form-control">
+                    {% if not field.required %}<option value="0">{{ text.text_keep_status|e }}</option>{% endif %}
+                    {% for order_status in order_statuses %}
+                    <option value="{{ order_status.order_status_id }}"{% if order_status.order_status_id == current %} selected="selected"{% endif %}>{{ order_status.name|e }}</option>
+                    {% endfor %}
+                  </select>
+                  <p class="help-block">{{ field.help|e }}</p>
+                  {% if attribute(errors, field.name) is defined %}<div class="text-danger">{{ attribute(errors, field.name)|e }}</div>{% endif %}
+                </div>
+              </div>
+              {% endfor %}
+            </div>
+
+            {# ── Currencies ── #}
+            <div class="tab-pane" id="cmi-tab-currencies">
+              <p>{{ text.help_rates|e }}</p>
+              <p class="text-muted">{{ text.help_rates_example|e }}</p>
+              {% if mad_missing %}<div class="alert alert-warning"><i class="fa fa-exclamation-triangle"></i> {{ text.text_mad_missing|e }}</div>{% endif %}
+              {% if errors.rates %}<div class="alert alert-danger">{{ errors.rates|e }}</div>{% endif %}
+              {% if currencies %}
+              <table class="table table-bordered table-condensed cmi-rates">
+                <thead>
+                  <tr>
+                    <th>{{ text.column_currency|e }}</th>
+                    <th>{{ text.column_opencart_rate|e }}</th>
+                    <th>{{ text.column_rate|e }}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {% for currency in currencies %}
+                  <tr>
+                    <td>{{ currency.title|e }} ({{ currency.code|e }}){% if not currency.status %} <span class="label label-default">{{ text.text_currency_disabled|e }}</span>{% endif %}</td>
+                    <td>{% if currency.opencart > 0 %}1 MAD = {{ currency.opencart }} {{ currency.code|e }}{% else %}<span class="text-muted">{{ text.text_no_rate|e }}</span>{% endif %}</td>
+                    <td><input type="text" name="payment_cmi_rates[{{ currency.code|e }}]" value="{{ payment_cmi_rates[currency.code]|default('')|e }}" class="form-control input-sm" placeholder="{% if currency.opencart > 0 %}{{ currency.opencart }}{% endif %}" /></td>
+                  </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+              {% else %}
+              <p class="text-muted">{{ text.text_no_currencies|e }}</p>
+              {% endif %}
+            </div>
+
+            {# ── Advanced ── #}
+            <div class="tab-pane" id="cmi-tab-advanced">
+              <div class="form-group">
+                <label class="col-sm-2 control-label" for="input-cron-url">{{ text.entry_cron_url|e }}</label>
+                <div class="col-sm-10">
+                  <p class="help-block">{{ text.help_cron_url|e }}</p>
+                  <input type="text" readonly="readonly" value="{{ cron_command|e }}" id="input-cron-url" class="form-control" onclick="this.select();" />
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="col-sm-2 control-label" for="input-delete-data">{{ text.entry_delete_data|e }}</label>
+                <div class="col-sm-10">
+                  <div class="checkbox"><label><input type="checkbox" name="cmi_delete_data" value="1" id="input-delete-data"{% if cmi_delete_data %} checked="checked"{% endif %} /> {{ text.help_delete_data|e }}</label></div>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+<script type="text/javascript"><!--
+(function ($) {
+  function toggleKit() {
+    $('.cmi-complete-only').toggle($('#input-kit').val() === 'complete');
+  }
+  function placeholders() {
+    var env = $('#input-environment').val() === 'production' ? 'production' : 'test';
+    $('[data-cmi-test]').each(function () {
+      $(this).attr('placeholder', $(this).attr('data-cmi-' + env));
+    });
+  }
+  $('#input-kit').on('change', toggleKit);
+  $('#input-environment').on('change', placeholders);
+  toggleKit();
+  placeholders();
+})(jQuery);
+//--></script>
+{{ footer }}
