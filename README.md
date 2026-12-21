@@ -6,13 +6,13 @@ An OpenCart payment extension for [CMI](https://www.cmi.co.ma/) (Centre Monétiq
 
 There is one package per OpenCart major version. Check your OpenCart version at the bottom of any admin page ("Version 3.0.x.y" or "Version 4.x.y.z"), then use the matching package. Each package only works on its own OpenCart version.
 
-| Your OpenCart | PHP | Extension | Package | Code and documentation |
+| Your OpenCart | PHP | Extension | Download | Code and documentation |
 | --- | --- | --- | --- | --- |
-| **4.x** (4.0.2.0 to 4.1.x) | 8.0 or later | 2.0.0 | `cmi.ocmod.zip` (keep this exact name) | branch [`version_4`](https://github.com/cmi-solutions/opencart_cmi/tree/version_4) |
-| **3.0.x** (3.0.2.0 to 3.0.5.x) | 7.1 or later | 2.0.0 | `cmi_opencart3_v2.0.0.ocmod.zip` | branch [`version_3`](https://github.com/cmi-solutions/opencart_cmi/tree/version_3) |
+| **4.x** (4.0.2.0 to 4.1.x) | 8.0 or later | 2.0.0 | Release **[CMI 2.0.0 for OpenCart 4](https://github.com/cmi-solutions/opencart_cmi/releases/tag/v2.0.0-opencart4)**: file `cmi.ocmod.zip` (keep this exact name) | branch [`version_4`](https://github.com/cmi-solutions/opencart_cmi/tree/version_4) |
+| **3.0.x** (3.0.2.0 to 3.0.5.x) | 7.1 or later | 2.0.0 | Release **[CMI 2.0.0 for OpenCart 3.0](https://github.com/cmi-solutions/opencart_cmi/releases/tag/v2.0.0-opencart3)**: file `cmi_opencart3_v2.0.0.ocmod.zip` | branch [`version_3`](https://github.com/cmi-solutions/opencart_cmi/tree/version_3) |
 | 2.x and older | | not available | | |
 
-Packages are published under **[Releases](https://github.com/cmi-solutions/opencart_cmi/releases)**. Until a release is published, build a package from its branch with `python build.py` (it writes it to `dist/`). Don't install GitHub's **Source code (zip)**: it holds the whole project, not an installable package.
+All releases: **[Releases](https://github.com/cmi-solutions/opencart_cmi/releases)**. Newer versions are released under the same naming: `vX.Y.Z-opencart4`, `vX.Y.Z-opencart3`. In a release, download the `.ocmod.zip` file under **Assets**; don't download **Source code (zip)** or **Source code (tar.gz)**: they contain the whole project, not an installable package.
 
 ## Install or update
 
