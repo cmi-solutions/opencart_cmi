@@ -1,4 +1,5 @@
 # Left out of GitHub's source archives. The installable zip is built by build.py from upload/.
+/.github export-ignore
 /tests export-ignore
 /build.py export-ignore
 /.gitattributes export-ignore
