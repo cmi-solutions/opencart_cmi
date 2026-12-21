@@ -1,0 +1,85 @@
+{# The CMI panel of an order; replaced after each CMI action. Every value is escaped here. #}
+<div class="cmi-panel" data-action-url="{{ action_url|e }}" data-order-id="{{ order_id }}">
+  <div class="cmi-message"></div>
+  {% if not found %}
+  <p class="text-muted">{{ text.text_no_transaction|e }}</p>
+  {% else %}
+  <div class="row">
+    <div class="col-lg-7">
+      <table class="table table-sm cmi-summary">
+        <tbody>
+          <tr><td class="cmi-label">{{ text.text_state|e }}</td><td><span class="badge text-bg-{{ state_class|e }}">{{ state|e }}</span>{% if trans_stat %} <small class="text-muted">({{ text.text_cmi_state|e }}: {{ trans_stat|e }})</small>{% endif %}</td></tr>
+          <tr><td class="cmi-label">{{ text.text_oid|e }}</td><td><code>{{ oid|e }}</code></td></tr>
+          {% if amount %}<tr><td class="cmi-label">{{ text.text_amount|e }}</td><td>{{ amount|e }}{% if order_amount %} <small class="text-muted">({{ order_amount|e }})</small>{% endif %}</td></tr>{% endif %}
+          {% if rate %}<tr><td class="cmi-label">{{ text.text_rate|e }}</td><td>{{ rate|e }}</td></tr>{% endif %}
+          {% if refunded %}<tr><td class="cmi-label">{{ text.text_refunded|e }}</td><td>{{ refunded|e }}</td></tr>
+          <tr><td class="cmi-label">{{ text.text_remaining|e }}</td><td>{{ remaining_label|e }}</td></tr>{% endif %}
+          {% if card %}<tr><td class="cmi-label">{{ text.text_card|e }}</td><td>{{ card|e }}</td></tr>{% endif %}
+          {% if transid %}<tr><td class="cmi-label">{{ text.text_transid|e }}</td><td>{{ transid|e }}</td></tr>{% endif %}
+          {% if authcode %}<tr><td class="cmi-label">{{ text.text_authcode|e }}</td><td>{{ authcode|e }}</td></tr>{% endif %}
+          {% if preauth_date %}<tr><td class="cmi-label">{{ text.text_preauth_date|e }}</td><td>{{ preauth_date|e }}</td></tr>{% endif %}
+          <tr><td class="cmi-label">{{ text.text_kit|e }}</td><td>{{ kit|e }} · {{ environment|e }}</td></tr>
+        </tbody>
+      </table>
+      {% if legacy %}<p class="text-muted"><i class="fa-solid fa-circle-info"></i> {{ text.text_legacy|e }}</p>{% endif %}
+      {% if capture_check %}<p class="text-info"><i class="fa-regular fa-clock"></i> {{ text.text_capture_check|e }}</p>{% endif %}
+    </div>
+    <div class="col-lg-5">
+      {% if api_enabled %}
+        {% if can_modify %}
+        <div class="cmi-actions">
+          {% if can_confirm %}<button type="button" class="btn btn-success" data-cmi-action="confirm" data-cmi-question="{{ text.text_confirm_confirm|e }}"><i class="fa-solid fa-check"></i> {{ text.button_confirm|e }}</button>{% endif %}
+          {% if can_void %}<button type="button" class="btn btn-danger" data-cmi-action="void" data-cmi-question="{{ text.text_confirm_void|e }}"><i class="fa-solid fa-ban"></i> {{ text.button_void|e }}</button>{% endif %}
+          {% if can_check %}<button type="button" class="btn btn-light" data-cmi-action="check"><i class="fa-solid fa-rotate"></i> {{ text.button_check|e }}</button>{% endif %}
+        </div>
+        {% if can_refund %}
+        <div class="cmi-refund card card-body bg-light mt-3">
+          <div class="mb-3">
+            <label class="form-label" for="cmi-refund-amount-{{ order_id }}">{{ text.entry_refund_amount|e }} ({{ currency|e }})</label>
+            <input type="text" class="form-control" id="cmi-refund-amount-{{ order_id }}" data-cmi-field="amount" placeholder="{{ remaining|e }}" inputmode="decimal"/>
+            <div class="form-text">{{ text.help_refund_amount|e }}</div>
+          </div>
+          <div class="mb-3">
+            <label class="form-label" for="cmi-refund-reason-{{ order_id }}">{{ text.entry_refund_reason|e }}</label>
+            <input type="text" class="form-control" id="cmi-refund-reason-{{ order_id }}" data-cmi-field="reason" maxlength="255"/>
+          </div>
+          <button type="button" class="btn btn-warning" data-cmi-action="refund" data-cmi-question="{{ text.text_confirm_refund|e }}"><i class="fa-solid fa-rotate-left"></i> {{ text.button_refund|e }}</button>
+        </div>
+        {% endif %}
+        {% endif %}
+      {% elseif api_missing %}
+      <div class="alert alert-warning">{{ text.text_api_missing|e }}</div>
+      {% else %}
+      <div class="alert alert-info">{{ text.text_standard_note|e }}</div>
+      {% endif %}
+    </div>
+  </div>
+
+  {% if attempts %}
+  <h5 class="mt-3">{{ text.text_attempts|e }}</h5>
+  <table class="table table-sm table-bordered">
+    <tbody>
+      {% for attempt in attempts %}
+      <tr><td><code>{{ attempt.oid|e }}</code></td><td>{{ attempt.state|e }}</td><td>{{ attempt.date|e }}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% endif %}
+
+  {% if logs %}
+  <h5 class="mt-3">{{ text.text_history|e }}</h5>
+  <div class="table-responsive">
+    <table class="table table-sm table-striped cmi-logs">
+      <thead><tr><th>{{ text.column_date|e }}</th><th>{{ text.column_message|e }}</th></tr></thead>
+      <tbody>
+        {% for log in logs %}
+        {# log.message is already escaped by the controller #}
+        <tr class="cmi-log-{{ log.level|e }}"><td class="text-nowrap">{{ log.date|e }}</td><td>{% if log.level == 'error' %}<i class="fa-solid fa-circle-exclamation text-danger"></i> {% elseif log.level == 'warning' %}<i class="fa-solid fa-triangle-exclamation text-warning"></i> {% endif %}{{ log.message }}{% if attempts and log.oid %} <small class="text-muted">({{ log.oid|e }})</small>{% endif %}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% endif %}
+  {% endif %}
+  <div class="cmi-texts d-none" data-working="{{ text.text_working|e }}" data-error="{{ text.error_request|e }}"></div>
+</div>

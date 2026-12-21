@@ -1,0 +1,27 @@
+{{ header }}
+<div id="cmi-result" class="container">
+  <ul class="breadcrumb">
+    {% for breadcrumb in breadcrumbs %}
+    <li class="breadcrumb-item">{% if breadcrumb.href %}<a href="{{ breadcrumb.href|e }}">{{ breadcrumb.text|e }}</a>{% else %}{{ breadcrumb.text|e }}{% endif %}</li>
+    {% endfor %}
+  </ul>
+  <div class="row">{{ column_left }}
+    <div id="content" class="col">{{ content_top }}
+      <h1>{{ heading_title|e }}</h1>
+      {% if text_order %}<p><strong>{{ text_order|e }}</strong></p>{% endif %}
+      <p>{{ message|e }}</p>
+      <p>{{ text_contact|e }} <a href="{{ contact|e }}">{{ contact|e }}</a></p>
+      <div class="d-flex justify-content-between">
+        <a href="{{ continue|e }}" class="btn btn-light">{{ button_continue|e }}</a>
+        <div>
+          {% if refresh %}<a href="{{ refresh|e }}" class="btn btn-light">{{ button_refresh|e }}</a>{% endif %}
+          {% if retry %}<a href="{{ retry|e }}" class="btn btn-primary">{{ button_retry|e }}</a>{% endif %}
+        </div>
+      </div>
+      {{ content_bottom }}</div>
+    {{ column_right }}</div>
+</div>
+{% if auto_refresh and refresh %}
+<script type="text/javascript">setTimeout(function () { window.location = '{{ refresh|e('js') }}'; }, 5000);</script>
+{% endif %}
+{{ footer }}

@@ -1,0 +1,317 @@
+{{ header }}{{ column_left }}
+{# CMI payment extension: settings. Every value is escaped here. #}
+<div id="content" class="cmi-settings">
+  <div class="page-header">
+    <div class="container-fluid">
+      <div class="float-end">
+        <button type="submit" form="form-payment" data-bs-toggle="tooltip" title="{{ text.button_save|e }}" class="btn btn-primary"><i class="fa-solid fa-floppy-disk"></i></button>
+        <a href="{{ back|e }}" data-bs-toggle="tooltip" title="{{ text.button_back|e }}" class="btn btn-light"><i class="fa-solid fa-reply"></i></a>
+      </div>
+      <h1>{{ heading_title|e }}</h1>
+      <ol class="breadcrumb">
+        {% for breadcrumb in breadcrumbs %}
+        <li class="breadcrumb-item"><a href="{{ breadcrumb.href|e }}">{{ breadcrumb.text|e }}</a></li>
+        {% endfor %}
+      </ol>
+    </div>
+  </div>
+  <div class="container-fluid">
+    {% if payment_cmi_environment != 'production' %}
+    <div class="alert alert-info"><i class="fa-solid fa-flask"></i> {{ text.text_test_warning|e }}</div>
+    {% endif %}
+    {% for warning in setup_warnings %}
+    <div class="alert alert-warning cmi-setup-warning"><i class="fa-solid fa-triangle-exclamation"></i> {{ warning|e }}</div>
+    {% endfor %}
+    <div class="card">
+      <div class="card-header"><i class="fa-solid fa-pencil"></i> {{ text_edit|e }}</div>
+      <div class="card-body">
+        <form id="form-payment" action="{{ save|e }}" method="post" data-oc-toggle="ajax" autocomplete="off">
+          <ul class="nav nav-tabs">
+            <li class="nav-item"><a href="#cmi-tab-general" data-bs-toggle="tab" class="nav-link active">{{ text.tab_general|e }}</a></li>
+            <li class="nav-item"><a href="#cmi-tab-connection" data-bs-toggle="tab" class="nav-link">{{ text.tab_connection|e }}</a></li>
+            <li class="nav-item"><a href="#cmi-tab-payment" data-bs-toggle="tab" class="nav-link">{{ text.tab_payment|e }}</a></li>
+            <li class="nav-item"><a href="#cmi-tab-statuses" data-bs-toggle="tab" class="nav-link">{{ text.tab_statuses|e }}</a></li>
+            <li class="nav-item"><a href="#cmi-tab-currencies" data-bs-toggle="tab" class="nav-link">{{ text.tab_currencies|e }}{% if mad_missing %} <i class="fa-solid fa-circle-exclamation text-danger"></i>{% endif %}</a></li>
+            <li class="nav-item"><a href="#cmi-tab-advanced" data-bs-toggle="tab" class="nav-link">{{ text.tab_advanced|e }}</a></li>
+          </ul>
+          <div class="tab-content">
+
+            {# ── General ── #}
+            <div class="tab-pane active" id="cmi-tab-general">
+              <div class="row mb-3">
+                <label class="col-sm-2 col-form-label" for="input-status">{{ text.entry_status|e }}</label>
+                <div class="col-sm-10">
+                  <div class="form-check form-switch form-switch-lg">
+                    <input type="hidden" name="payment_cmi_status" value="0"/>
+                    <input type="checkbox" name="payment_cmi_status" value="1" id="input-status" class="form-check-input"{% if payment_cmi_status %} checked{% endif %}/>
+                  </div>
+                </div>
+              </div>
+              <div class="row mb-3">
+                <label class="col-sm-2 col-form-label">{{ text.entry_title|e }}</label>
+                <div class="col-sm-10">
+                  {% for language in languages %}
+                  <div class="input-group mb-1">
+                    <div class="input-group-text"><img src="{{ language.image|e }}" title="{{ language.name|e }}" alt="{{ language.name|e }}"/></div>
+                    <input type="text" name="payment_cmi_title[{{ language.language_id }}]" value="{{ payment_cmi_title[language.language_id]|default('')|e }}" maxlength="128" class="form-control"/>
+                  </div>
+                  {% endfor %}
+                  <div class="form-text">{{ text.help_title|e }}</div>
+                </div>
+              </div>
+              <div class="row mb-3">
+                <label class="col-sm-2 col-form-label">{{ text.entry_description|e }}</label>
+                <div class="col-sm-10">
+                  {% for language in languages %}
+                  <div class="input-group mb-1">
+                    <div class="input-group-text"><img src="{{ language.image|e }}" title="{{ language.name|e }}" alt="{{ language.name|e }}"/></div>
+                    <textarea name="payment_cmi_description[{{ language.language_id }}]" rows="2" maxlength="1000" class="form-control">{{ payment_cmi_description[language.language_id]|default('')|e }}</textarea>
+                  </div>
+                  {% endfor %}
+                  <div class="form-text">{{ text.help_description|e }}</div>
+                </div>
+              </div>
+              <div class="row mb-3">
+                <label class="col-sm-2 col-form-label" for="input-total">{{ text.entry_total|e }}</label>
+                <div class="col-sm-10">
+                  <input type="text" name="payment_cmi_total" value="{{ payment_cmi_total|e }}" id="input-total" class="form-control"/>
+                  <div class="form-text">{{ text.help_total|e }}</div>
+                </div>
+              </div>
+              <div class="row mb-3">
+                <label class="col-sm-2 col-form-label" for="input-geo-zone">{{ text.entry_geo_zone|e }}</label>
+                <div class="col-sm-10">
+                  <select name="payment_cmi_geo_zone_id" id="input-geo-zone" class="form-select">
+                    <option value="0">{{ text_all_zones|e }}</option>
+                    {% for geo_zone in geo_zones %}
+                    <option value="{{ geo_zone.geo_zone_id }}"{% if geo_zone.geo_zone_id == payment_cmi_geo_zone_id %} selected{% endif %}>{{ geo_zone.name|e }}</option>
+                    {% endfor %}
+                  </select>
+                </div>
+              </div>
+              <div class="row mb-3">
+                <label class="col-sm-2 col-form-label" for="input-sort-order">{{ text.entry_sort_order|e }}</label>
+                <div class="col-sm-10"><input type="text" name="payment_cmi_sort_order" value="{{ payment_cmi_sort_order|e }}" id="input-sort-order" class="form-control"/></div>
+              </div>
+            </div>
+
+            {# ── CMI connection ── #}
+            <div class="tab-pane" id="cmi-tab-connection">
+              <div class="row mb-3">
+                <label class="col-sm-2 col-form-label" for="input-environment">{{ text.entry_environment|e }}</label>
+                <div class="col-sm-10">
+                  <select name="payment_cmi_environment" id="input-environment" class="form-select">
+                    <option value="test"{% if payment_cmi_environment != 'production' %} selected{% endif %}>{{ text.text_env_test|e }}</option>
+                    <option value="production"{% if payment_cmi_environment == 'production' %} selected{% endif %}>{{ text.text_env_production|e }}</option>
+                  </select>
+                  <div class="form-text">{{ text.help_environment|e }}</div>
+                </div>
+              </div>
+              <div class="row mb-3 required">
+                <label class="col-sm-2 col-form-label" for="input-merchant-id">{{ text.entry_merchant_id|e }}</label>
+                <div class="col-sm-10">
+                  <input type="text" name="payment_cmi_merchant_id" value="{{ payment_cmi_merchant_id|e }}" id="input-merchant-id" class="form-control" autocomplete="off"/>
+                  <div class="form-text">{{ text.help_merchant_id|e }}</div>
+                  <div id="error-merchant-id" class="invalid-feedback"></div>
+                </div>
+              </div>
+              <div class="row mb-3 required">
+                <label class="col-sm-2 col-form-label" for="input-secret">{{ text.entry_secret|e }}</label>
+                <div class="col-sm-10">
+                  <input type="password" name="payment_cmi_secret" value="" id="input-secret" class="form-control" autocomplete="new-password" placeholder="{% if secret_saved %}{{ text.text_secret_saved|e }}{% endif %}"/>
+                  <div class="form-text">{{ text.help_secret|e }}</div>
+                  <div id="error-secret" class="invalid-feedback"></div>
+                </div>
+              </div>
+              <div class="row mb-3">
+                <label class="col-sm-2 col-form-label" for="input-gateway">{{ text.entry_gateway|e }}</label>
+                <div class="col-sm-10">
+                  <input type="text" name="payment_cmi_gateway" value="{{ payment_cmi_gateway|e }}" id="input-gateway" class="form-control" placeholder="{{ platform_urls.test.gateway|e }}" data-cmi-test="{{ platform_urls.test.gateway|e }}" data-cmi-production="{{ platform_urls.production.gateway|e }}"/>
+                  <div class="form-text">{{ text.help_gateway|e }}</div>
+                  <div id="error-gateway" class="invalid-feedback"></div>
+                </div>
+              </div>
+              <div class="row mb-3">
+                <label class="col-sm-2 col-form-label" for="input-kit">{{ text.entry_kit|e }}</label>
+                <div class="col-sm-10">
+                  <select name="payment_cmi_kit" id="input-kit" class="form-select">
+                    <option value="standard"{% if payment_cmi_kit != 'complete' %} selected{% endif %}>{{ text.text_kit_standard|e }}</option>
+                    <option value="complete"{% if payment_cmi_kit == 'complete' %} selected{% endif %}>{{ text.text_kit_complete|e }}</option>
+                  </select>
+                  <div class="form-text">{{ text.help_kit|e }}</div>
+                </div>
+              </div>
+              <div class="cmi-complete-only">
+                <div class="row mb-3">
+                  <label class="col-sm-2 col-form-label" for="input-apigateway">{{ text.entry_apigateway|e }}</label>
+                  <div class="col-sm-10">
+                    <input type="text" name="payment_cmi_apigateway" value="{{ payment_cmi_apigateway|e }}" id="input-apigateway" class="form-control" placeholder="{{ platform_urls.test.api|e }}" data-cmi-test="{{ platform_urls.test.api|e }}" data-cmi-production="{{ platform_urls.production.api|e }}"/>
+                    <div class="form-text">{{ text.help_api|e }}</div>
+                    <div id="error-apigateway" class="invalid-feedback"></div>
+                  </div>
+                </div>
+                <div class="row mb-3 required">
+                  <label class="col-sm-2 col-form-label" for="input-usernameapi">{{ text.entry_usernameapi|e }}</label>
+                  <div class="col-sm-10">
+                    <input type="text" name="payment_cmi_usernameapi" value="{{ payment_cmi_usernameapi|e }}" id="input-usernameapi" class="form-control" autocomplete="off"/>
+                    <div id="error-usernameapi" class="invalid-feedback"></div>
+                  </div>
+                </div>
+                <div class="row mb-3 required">
+                  <label class="col-sm-2 col-form-label" for="input-passwordapi">{{ text.entry_passwordapi|e }}</label>
+                  <div class="col-sm-10">
+                    <input type="password" name="payment_cmi_passwordapi" value="" id="input-passwordapi" class="form-control" autocomplete="new-password" placeholder="{% if api_password_saved %}{{ text.text_secret_saved|e }}{% endif %}"/>
+                    <div id="error-passwordapi" class="invalid-feedback"></div>
+                  </div>
+                </div>
+              </div>
+              <div class="row mb-3">
+                <label class="col-sm-2 col-form-label" for="input-callback-url">{{ text.entry_callback_url|e }}</label>
+                <div class="col-sm-10">
+                  <input type="text" readonly value="{{ callback_url|e }}" id="input-callback-url" class="form-control" onclick="this.select();"/>
+                  <div class="form-text">{{ text.help_callback_url|e }}</div>
+                </div>
+              </div>
+            </div>
+
+            {# ── Payment ── #}
+            <div class="tab-pane" id="cmi-tab-payment">
+              <div class="row mb-3">
+                <label class="col-sm-2 col-form-label" for="input-modeconfirm">{{ text.entry_modeconfirm|e }}</label>
+                <div class="col-sm-10">
+                  <select name="payment_cmi_modeconfirm" id="input-modeconfirm" class="form-select">
+                    <option value="1"{% if payment_cmi_modeconfirm != '0' %} selected{% endif %}>{{ text.text_automatic|e }}</option>
+                    <option value="0"{% if payment_cmi_modeconfirm == '0' %} selected{% endif %}>{{ text.text_manual|e }}</option>
+                  </select>
+                  <div class="form-text">{{ text.help_modeconfirm|e }}</div>
+                </div>
+              </div>
+              <div class="row mb-3">
+                <label class="col-sm-2 col-form-label" for="input-autoredirect">{{ text.entry_autoredirect|e }}</label>
+                <div class="col-sm-10">
+                  <select name="payment_cmi_autoredirect" id="input-autoredirect" class="form-select">
+                    <option value="1"{% if payment_cmi_autoredirect != '0' %} selected{% endif %}>{{ text_yes|e }}</option>
+                    <option value="0"{% if payment_cmi_autoredirect == '0' %} selected{% endif %}>{{ text_no|e }}</option>
+                  </select>
+                  <div class="form-text">{{ text.help_autoredirect|e }}</div>
+                </div>
+              </div>
+              <div class="row mb-3">
+                <label class="col-sm-2 col-form-label" for="input-language">{{ text.entry_language|e }}</label>
+                <div class="col-sm-10">
+                  <select name="payment_cmi_language" id="input-language" class="form-select">
+                    {% for code, label in {'auto': text.text_language_auto, 'fr': text.text_language_fr, 'en': text.text_language_en, 'ar': text.text_language_ar} %}
+                    <option value="{{ code }}"{% if payment_cmi_language == code or (code == 'auto' and payment_cmi_language not in ['fr', 'en', 'ar']) %} selected{% endif %}>{{ label|e }}</option>
+                    {% endfor %}
+                  </select>
+                </div>
+              </div>
+              <div class="row mb-3">
+                <label class="col-sm-2 col-form-label" for="input-prefix">{{ text.entry_prefix|e }}</label>
+                <div class="col-sm-10">
+                  <input type="text" name="payment_cmi_prefix" value="{{ payment_cmi_prefix|e }}" id="input-prefix" maxlength="20" class="form-control"/>
+                  <div class="form-text">{{ text.help_prefix|e }}</div>
+                  <div id="error-prefix" class="invalid-feedback"></div>
+                </div>
+              </div>
+            </div>
+
+            {# ── Order statuses ── #}
+            <div class="tab-pane" id="cmi-tab-statuses">
+              {% for field in [
+                {'name': 'order_status_id', 'id': 'order-status-id', 'label': text.entry_order_status, 'help': text.help_order_status, 'required': true},
+                {'name': 'preauth_status_id', 'id': 'preauth-status-id', 'label': text.entry_preauth_status, 'help': text.help_preauth_status, 'required': true},
+                {'name': 'void_status_id', 'id': 'void-status-id', 'label': text.entry_void_status, 'help': text.help_void_status, 'required': false},
+                {'name': 'refund_status_id', 'id': 'refund-status-id', 'label': text.entry_refund_status, 'help': text.help_refund_status, 'required': false}
+              ] %}
+              {% set current = attribute(_context, 'payment_cmi_' ~ field.name) %}
+              <div class="row mb-3{% if field.required %} required{% endif %}">
+                <label class="col-sm-2 col-form-label" for="input-{{ field.id }}">{{ field.label|e }}</label>
+                <div class="col-sm-10">
+                  <select name="payment_cmi_{{ field.name }}" id="input-{{ field.id }}" class="form-select">
+                    {% if not field.required %}<option value="0">{{ text.text_keep_status|e }}</option>{% endif %}
+                    {% for order_status in order_statuses %}
+                    <option value="{{ order_status.order_status_id }}"{% if order_status.order_status_id == current %} selected{% endif %}>{{ order_status.name|e }}</option>
+                    {% endfor %}
+                  </select>
+                  <div class="form-text">{{ field.help|e }}</div>
+                  <div id="error-{{ field.id }}" class="invalid-feedback"></div>
+                </div>
+              </div>
+              {% endfor %}
+            </div>
+
+            {# ── Currencies ── #}
+            <div class="tab-pane" id="cmi-tab-currencies">
+              <p>{{ text.help_rates|e }}</p>
+              <p class="text-muted">{{ text.help_rates_example|e }}</p>
+              {% if mad_missing %}<div class="alert alert-warning"><i class="fa-solid fa-triangle-exclamation"></i> {{ text.text_mad_missing|e }}</div>{% endif %}
+              <div id="error-rates" class="invalid-feedback mb-3"></div>
+              {% if currencies %}
+              <table class="table table-bordered table-sm cmi-rates">
+                <thead>
+                  <tr>
+                    <th>{{ text.column_currency|e }}</th>
+                    <th>{{ text.column_opencart_rate|e }}</th>
+                    <th>{{ text.column_rate|e }}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {% for currency in currencies %}
+                  <tr>
+                    <td>{{ currency.title|e }} ({{ currency.code|e }}){% if not currency.status %} <span class="badge text-bg-secondary">{{ text.text_currency_disabled|e }}</span>{% endif %}</td>
+                    <td>{% if currency.opencart > 0 %}1 MAD = {{ currency.opencart }} {{ currency.code|e }}{% else %}<span class="text-muted">{{ text.text_no_rate|e }}</span>{% endif %}</td>
+                    <td><input type="text" name="payment_cmi_rates[{{ currency.code|e }}]" value="{{ payment_cmi_rates[currency.code]|default('')|e }}" class="form-control form-control-sm" placeholder="{% if currency.opencart > 0 %}{{ currency.opencart }}{% endif %}"/></td>
+                  </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+              {% else %}
+              <p class="text-muted">{{ text.text_no_currencies|e }}</p>
+              {% endif %}
+            </div>
+
+            {# ── Advanced ── #}
+            <div class="tab-pane" id="cmi-tab-advanced">
+              <div class="row mb-3">
+                <label class="col-sm-2 col-form-label" for="input-cron-url">{{ text.entry_cron_url|e }}</label>
+                <div class="col-sm-10">
+                  <div class="form-text mb-2">{{ text.help_cron_url_oc4|e }}</div>
+                  <input type="text" readonly value="{{ cron_command|e }}" id="input-cron-url" class="form-control" onclick="this.select();"/>
+                </div>
+              </div>
+              <div class="row mb-3">
+                <label class="col-sm-2 col-form-label" for="input-delete-data">{{ text.entry_delete_data|e }}</label>
+                <div class="col-sm-10">
+                  <div class="form-check">
+                    <input type="checkbox" name="cmi_delete_data" value="1" id="input-delete-data" class="form-check-input"{% if cmi_delete_data %} checked{% endif %}/>
+                    <label class="form-check-label" for="input-delete-data">{{ text.help_delete_data|e }}</label>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+<script type="text/javascript"><!--
+(function ($) {
+  function toggleKit() {
+    $('.cmi-complete-only').toggle($('#input-kit').val() === 'complete');
+  }
+  function placeholders() {
+    var env = $('#input-environment').val() === 'production' ? 'production' : 'test';
+    $('[data-cmi-test]').each(function () {
+      $(this).attr('placeholder', $(this).attr('data-cmi-' + env));
+    });
+  }
+  $('#input-kit').on('change', toggleKit);
+  $('#input-environment').on('change', placeholders);
+  toggleKit();
+  placeholders();
+})(jQuery);
+//--></script>
+{{ footer }}

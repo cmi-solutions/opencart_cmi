@@ -1,0 +1,7 @@
+{
+  "name": "CMI",
+  "version": "2.0.0",
+  "author": "CMI",
+  "link": "https://www.cmi.co.ma",
+  "description": "Card payments (Visa, Mastercard, Maestro, CMI) with CMI's hosted 3-D Secure payment page. Complete Kit: confirm, void, refund and check payments from OpenCart."
+}

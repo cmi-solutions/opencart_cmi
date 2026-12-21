@@ -1,0 +1,13 @@
+/* CMI payment extension for OpenCart 4 (admin). License: GPL-3.0-or-later */
+.cmi-panel .cmi-summary .cmi-label { width: 40%; color: #666; }
+.cmi-panel .cmi-summary td { border: 0; }
+.cmi-panel .cmi-actions { margin-bottom: 12px; }
+.cmi-panel .cmi-actions .btn { margin: 0 4px 6px 0; }
+.cmi-panel .cmi-refund { margin-bottom: 12px; }
+.cmi-panel .cmi-logs td { vertical-align: top; }
+.cmi-panel .cmi-log-error td { background-color: #fdf2f2; }
+.cmi-panel .cmi-log-warning td { background-color: #fcf8e3; }
+td.cmi-column { white-space: nowrap; }
+td.cmi-column .cmi-oid { margin: 2px 0; }
+td.cmi-column .cmi-list-actions .btn { margin-right: 2px; }
+.cmi-settings .cmi-rates input { max-width: 160px; }
